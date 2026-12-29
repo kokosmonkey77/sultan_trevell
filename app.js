@@ -4,6 +4,7 @@
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money=n=>Number(n).toLocaleString('ru-RU')+' $';
   const distinct=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ru'));
+  const tone=s=>['sea','sand','lavender','sage'][Array.from(String(s)).reduce((n,c)=>n+c.codePointAt(0),0)%4];
   const wa=m=>'https://wa.me/'+String(d.whatsapp).replace(/\D/g,'')+'?text='+encodeURIComponent(m);
   const order=(m,label='Заказать')=>'<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="'+esc(wa(m))+'">'+esc(label)+' '+art.icon('arrow')+'</a>';
   const key=t=>JSON.stringify([t.c,t.p,t.h,t.from,t.date,t.n,t.room,t.meal,t.usd,t.who]);
@@ -20,7 +21,7 @@
     options($('place'),distinct(d.tours.filter(t=>!$('country').value||t.c===$('country').value).map(t=>t.p)),'Все курорты');
   }
   function chips() {
-    $('countries').innerHTML=['',...countries].map(c=>'<button type="button" class="country-chip" data-country="'+esc(c)+'" aria-pressed="'+($('country').value===c)+'"><span class="code">'+(c?art.code(c):'ALL')+'</span>'+esc(c||'Все направления')+'</button>').join('');
+    $('countries').innerHTML=['',...countries].map(c=>'<button type="button" class="country-chip" data-tone="'+tone(c)+'" data-country="'+esc(c)+'" aria-pressed="'+($('country').value===c)+'"><span class="code">'+(c?art.code(c):'ALL')+'</span>'+esc(c||'Все направления')+'</button>').join('');
   }
   const meta=(i,s)=>'<div class="meta-line">'+art.icon(i)+'<span>'+esc(s)+'</span></div>';
   const routeHead=(country,place,cruise=false)=>'<div class="route-head"><span class="route-code">'+
@@ -32,7 +33,7 @@
   }
   function card(t,i) {
     const active=saved.has(key(t));
-    return '<article class="card"><div class="card-top">'+routeHead(t.c,t.p)+
+    return '<article class="card card-tour" data-tone="'+tone(t.c)+'"><div class="card-top">'+routeHead(t.c,t.p)+
       '<button type="button" class="icon-button save" data-save="'+i+'" aria-label="В избранное" aria-pressed="'+active+'">'+art.icon('heart')+'</button></div>'+
       '<div class="card-body"><div class="card-heading"><h3>'+esc(t.h)+'</h3>'+(t.s?'<span class="stars">'+esc(t.s)+' ★</span>':'')+'</div>'+
       '<div class="card-meta">'+meta('plane','Вылет из '+t.from)+'<div class="meta-line">'+art.icon('calendar')+'<span>'+esc(t.date)+' · '+esc(t.n)+' ночей</span></div>'+meta('bed',t.room+' · '+t.meal)+'</div>'+
@@ -65,7 +66,7 @@
   }
   function cruiseCards() {
     $('cruise-list').innerHTML=d.cruises.map(c=>
-      '<article class="card"><div class="card-top">'+routeHead('Порт отправления',c.start,true)+'</div><div class="card-body"><h3>'+esc(c.t)+'</h3>'+
+      '<article class="card card-cruise" data-tone="sea"><div class="card-top">'+routeHead('Порт отправления',c.start,true)+'</div><div class="card-body"><h3>'+esc(c.t)+'</h3>'+
       '<div class="card-meta">'+meta('calendar',c.date)+'</div><p class="price-note">Тарифы за двоих</p>'+
       (c.prices||[]).map(p=>'<div class="tariff"><span>'+esc(p[0])+'<br><b>'+money(p[1])+'</b></span>'+
         order('Здравствуйте! Интересует круиз «'+c.t+'», '+c.date+'. Тариф: '+p[0]+', '+p[1]+' $ за двоих.')+'</div>').join('')+

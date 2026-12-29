@@ -135,3 +135,29 @@ dialog::backdrop{background:#102a30ad}
   .country-chip{flex:none}.steps{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Фон и цвета карточек направлений */
+:root{--bg:#edf3f5;--shadow:0 5px 16px #173b4812;--strong-shadow:0 10px 28px #173b4819}
+body{background:linear-gradient(145deg,#e7f1f2 0%,#f5f1e9 53%,#e8eef6 100%);background-attachment:fixed}
+.card,.country-chip{--tone-bg:#dcefeb;--tone-ink:#18594f;--tone-line:#8ebbb1;--tone-mark:#287c70}
+[data-tone=sea]{--tone-bg:#dcefeb;--tone-ink:#18594f;--tone-line:#8ebbb1;--tone-mark:#287c70}
+[data-tone=sand]{--tone-bg:#f6e8cf;--tone-ink:#75511b;--tone-line:#d4b77e;--tone-mark:#a6772e}
+[data-tone=lavender]{--tone-bg:#e9e2f5;--tone-ink:#59417c;--tone-line:#b6a3d3;--tone-mark:#8062aa}
+[data-tone=sage]{--tone-bg:#e3ecd9;--tone-ink:#425e32;--tone-line:#a8bf94;--tone-mark:#67884e}
+.card{border-color:var(--tone-line);border-top:4px solid var(--tone-mark);box-shadow:var(--shadow)}
+.card-top{background:var(--tone-bg);border-bottom-color:var(--tone-line)}
+.card-top .route-country,.card-top .route-head b{color:var(--tone-ink)}
+.card-top .route-code{background:var(--surface);border-color:var(--tone-line);color:var(--tone-ink)}
+.card-top .save{border-color:var(--tone-line);color:var(--tone-ink)}
+.card-cruise{--tone-bg:#dce8f8;--tone-ink:#244a7c;--tone-line:#96b2da;--tone-mark:#416ca5}
+.country-chip{background:var(--tone-bg);border-color:var(--tone-line);color:var(--tone-ink)}
+.country-chip .code{color:var(--tone-ink)}
+.country-chip[aria-pressed=true]{background:var(--tone-mark);border-color:var(--tone-mark);color:#fff}
+.country-chip[aria-pressed=true] .code{color:inherit}
+:root[data-theme=dark] body{background:linear-gradient(145deg,#142b32,#242b35 55%,#19273a);background-attachment:fixed}
+:root[data-theme=dark] [data-tone=sea]{--tone-bg:#244b46;--tone-ink:#b7e5d9;--tone-line:#45796d;--tone-mark:#65a997}
+:root[data-theme=dark] [data-tone=sand]{--tone-bg:#493c28;--tone-ink:#f1d9a8;--tone-line:#806843;--tone-mark:#bd9555}
+:root[data-theme=dark] [data-tone=lavender]{--tone-bg:#39304e;--tone-ink:#dfcef9;--tone-line:#6e5a90;--tone-mark:#a185c7}
+:root[data-theme=dark] [data-tone=sage]{--tone-bg:#31432d;--tone-ink:#d0e7bc;--tone-line:#59764d;--tone-mark:#89ab70}
+:root[data-theme=dark] .card-cruise{--tone-bg:#263d5b;--tone-ink:#c2dbff;--tone-line:#496b98;--tone-mark:#7097c9}
+:root[data-theme=dark] .country-chip[aria-pressed=true]{color:#13232c}
