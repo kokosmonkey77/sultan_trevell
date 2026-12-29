@@ -1,159 +1,113 @@
 (() => {
   'use strict';
-  const data = window.SULTAN_CATALOG;
-  const $ = id => document.getElementById(id);
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const money = n => Number(n).toLocaleString('ru-RU') + ' $';
-  const safeMedia = value => {
-    if (typeof value !== 'string' || !value.trim()) return '';
-    try {
-      const u = new URL(value, document.baseURI);
-      if (u.protocol === 'https:' || (u.protocol === 'file:' && location.protocol === 'file:') ||
-          (u.protocol === 'http:' && u.origin === location.origin)) return u.href;
-    } catch (_) {}
-    return '';
-  };
-  const wa = message => 'https://wa.me/' + String(data.whatsapp).replace(/\D/g,'') + '?text=' + encodeURIComponent(message);
-  const order = (message, label = 'Заказать') => '<a class="button whatsapp" target="_blank" rel="noopener noreferrer" href="' + esc(wa(message)) + '">' + esc(label) + '</a>';
-  const countryNames = [...new Set(data.tours.map(t => t.c))].sort((a,b) => a.localeCompare(b,'ru'));
-  const options = (el, values, label) => {
-    const old = el.value;
-    el.innerHTML = '<option value="">' + esc(label) + '</option>' + values.map(v => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join('');
-    if (values.includes(old)) el.value = old;
-  };
-  const distinct = values => [...new Set(values.filter(Boolean))].sort((a,b) => a.localeCompare(b,'ru'));
-  const tourPhotos = t => (Array.isArray(t.photos) ? t.photos : []).map(safeMedia).filter(Boolean);
-  const videos = t => [...new Set([...(Array.isArray(t.videos) ? t.videos : []),t.video].map(safeMedia).filter(Boolean))];
-  const tourMedia = t => {
-    const photos = tourPhotos(t);
-    const place = safeMedia(data.destinations[t.p]);
-    return {photos: photos.length ? photos : place ? [place] : [], videos:videos(t), caption:photos.length ? 'Фото отеля' : 'Фото местности'};
-  };
-  const cruiseMedia = c => ({photos:tourPhotos(c),videos:videos(c),caption:c.img === 'aroya' || (c.photos || []).some(p => p.includes('cruise-generic')) ? 'Иллюстрация круиза' : 'Фото круиза'});
-  function cover(media, tag, type, index) {
-    const img = media.photos[0];
-    return '<button type="button" class="cover" data-media="' + type + ':' + index + '" aria-label="Открыть медиа: ' + esc(tag) + '">' +
-      (img ? '<img loading="lazy" decoding="async" src="' + esc(img) + '" alt="' + esc(media.caption + ': ' + tag) + '">' : '') +
-      '<span class="tag">' + esc(tag) + '</span>' +
-      '<span class="media-caption">' + esc(media.caption) + '</span>' +
-      (media.videos.length ? '<span class="media-tag">▶ Видео</span>' : '') + '</button>';
+  const d=window.SULTAN_CATALOG, art=window.TravelArt, $=id=>document.getElementById(id);
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money=n=>Number(n).toLocaleString('ru-RU')+' $';
+  const distinct=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ru'));
+  const wa=m=>'https://wa.me/'+String(d.whatsapp).replace(/\D/g,'')+'?text='+encodeURIComponent(m);
+  const order=(m,label='Заказать')=>'<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="'+esc(wa(m))+'">'+esc(label)+' '+art.icon('arrow')+'</a>';
+  const key=t=>JSON.stringify([t.c,t.p,t.h,t.from,t.date,t.n,t.room,t.meal,t.usd,t.who]);
+  let saved=new Set(),onlySaved=false,limit=12,theme='light';
+  try { saved=new Set(JSON.parse(localStorage.getItem('sultan-saved')||'[]')); } catch(_) {}
+  try { theme=localStorage.getItem('sultan-design-theme')||'light'; } catch(_) {}
+  const countries=distinct(d.tours.map(t=>t.c));
+  function options(el,values,label) {
+    const old=el.value;
+    el.innerHTML='<option value="">'+esc(label)+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+    if(values.includes(old)) el.value=old;
   }
-  let limit = 12;
+  function places() {
+    options($('place'),distinct(d.tours.filter(t=>!$('country').value||t.c===$('country').value).map(t=>t.p)),'Все курорты');
+  }
+  function chips() {
+    $('countries').innerHTML=['',...countries].map(c=>'<button type="button" class="country-chip" data-country="'+esc(c)+'" aria-pressed="'+($('country').value===c)+'"><span class="code">'+(c?art.code(c):'ALL')+'</span>'+esc(c||'Все направления')+'</button>').join('');
+  }
+  const meta=(i,s)=>'<div class="meta-line">'+art.icon(i)+'<span>'+esc(s)+'</span></div>';
+  const routeHead=(country,place,cruise=false)=>'<div class="route-head"><span class="route-code">'+
+    (cruise?art.icon('ship'):esc(art.code(country)))+'</span><div><span class="route-country">'+esc(country)+'</span><b>'+esc(place)+'</b></div></div>';
+  function message(t) {
+    return 'Здравствуйте! Хочу узнать подробности о туре: '+t.c+', '+t.p+', отель '+t.h+
+      '. Вылет из '+t.from+', '+t.date+', ночей: '+t.n+'. Номер: '+t.room+', питание: '+t.meal+
+      '. Цена: '+t.usd+' $ за '+(t.who||'2 взрослых')+'.';
+  }
+  function card(t,i) {
+    const active=saved.has(key(t));
+    return '<article class="card"><div class="card-top">'+routeHead(t.c,t.p)+
+      '<button type="button" class="icon-button save" data-save="'+i+'" aria-label="В избранное" aria-pressed="'+active+'">'+art.icon('heart')+'</button></div>'+
+      '<div class="card-body"><div class="card-heading"><h3>'+esc(t.h)+'</h3>'+(t.s?'<span class="stars">'+esc(t.s)+' ★</span>':'')+'</div>'+
+      '<div class="card-meta">'+meta('plane','Вылет из '+t.from)+'<div class="meta-line">'+art.icon('calendar')+'<span>'+esc(t.date)+' · '+esc(t.n)+' ночей</span></div>'+meta('bed',t.room+' · '+t.meal)+'</div>'+
+      '<div class="price">'+money(t.usd)+'</div><p class="price-note">За '+esc(t.who||'2 взрослых')+'</p>'+
+      '<div class="card-actions"><button type="button" class="btn btn-outline" data-detail="'+i+'">Подробнее</button>'+order(message(t))+'</div></div></article>';
+  }
   function dateValue(s) {
-    const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s || '');
-    return m ? Number(m[3] + m[2] + m[1]) : Number.MAX_SAFE_INTEGER;
+    const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s||'');
+    return m?Number(m[3]+m[2]+m[1]):Number.MAX_SAFE_INTEGER;
   }
-  function updatePlaces() {
-    options($('place'), distinct(data.tours.filter(t => !$('country').value || t.c === $('country').value).map(t => t.p)), 'Все курорты');
+  function updateSaved() {
+    $('fav-count').textContent=saved.size;$('fav-count').hidden=!saved.size;
+    $('favorites').setAttribute('aria-pressed',String(onlySaved));
+    $('fav-filter').classList.toggle('active',onlySaved);
+    $('fav-filter').textContent=onlySaved?'Показать все туры':'Только избранное';
   }
   function render() {
-    const q = $('search').value.trim().toLocaleLowerCase('ru');
-    const filtered = data.tours.map((t,i) => ({t,i})).filter(({t}) =>
-      (!$('country').value || t.c === $('country').value) &&
-      (!$('place').value || t.p === $('place').value) &&
-      (!$('city').value || t.from === $('city').value) &&
-      (!q || [t.c,t.p,t.h,t.from].join(' ').toLocaleLowerCase('ru').includes(q)));
-    const sort = $('sort').value;
-    filtered.sort((a,b) => sort === 'date' ? dateValue(a.t.date)-dateValue(b.t.date) : (Number(a.t.usd)-Number(b.t.usd))*(sort === 'desc' ? -1 : 1));
-    $('count').textContent = 'Найдено туров — ' + filtered.length + '. Показано — ' + Math.min(limit,filtered.length) + '.';
-    $('tours').innerHTML = filtered.slice(0,limit).map(({t,i}) => {
-      const who = t.who || '2 взрослых';
-      const message = 'Здравствуйте! Хочу узнать подробности о туре: ' + t.c + ', ' + t.p + ', отель ' + t.h +
-        '. Вылет: ' + t.from + ', ' + t.date + ', ночей: ' + t.n + '. Номер: ' + t.room +
-        ', питание: ' + t.meal + '. Цена на сайте: ' + t.usd + ' $ за ' + who + '.';
-      return '<article class="card">' + cover(tourMedia(t),t.c + ' · ' + t.p,'tour',i) +
-        '<div class="card-body"><h3>' + esc(t.h) + (t.s ? ' · ' + esc(t.s) + '★' : '') + '</h3>' +
-        '<p class="meta">Вылет из ' + esc(t.from) + ' · ' + esc(t.date) + '<br>Ночей: ' + esc(t.n) +
-        '<br>Номер: ' + esc(t.room) + '<br>Питание: ' + esc(t.meal) + '</p>' +
-        '<div class="price">' + money(t.usd) + '</div><p class="price-note">За ' + esc(who) + '</p>' +
-        order(message) + '</div></article>';
-    }).join('') || '<p class="empty">По выбранным условиям туров нет. Измените фильтры или сбросьте их.</p>';
-    $('more').hidden = filtered.length <= limit;
+    const q=$('search').value.trim().toLocaleLowerCase('ru');
+    const items=d.tours.map((t,i)=>({t,i})).filter(({t})=>
+      (!$('country').value||t.c===$('country').value)&&(!$('place').value||t.p===$('place').value)&&
+      (!$('city').value||t.from===$('city').value)&&(!onlySaved||saved.has(key(t)))&&
+      (!q||[t.c,t.p,t.h,t.from].join(' ').toLocaleLowerCase('ru').includes(q)));
+    const sort=$('sort').value;
+    items.sort((a,b)=>sort==='date'?dateValue(a.t.date)-dateValue(b.t.date):(Number(a.t.usd)-Number(b.t.usd))*(sort==='desc'?-1:1));
+    $('count').textContent='Найдено туров — '+items.length+' · Показано — '+Math.min(limit,items.length);
+    $('tours').innerHTML=items.slice(0,limit).map(({t,i})=>card(t,i)).join('')||
+      '<p class="empty">'+(onlySaved?'В избранном нет подходящих туров.':'По выбранным условиям туров нет. Измените фильтры.')+'</p>';
+    $('more').hidden=items.length<=limit;
+    chips();updateSaved();
   }
-  function renderCountries() {
-    $('countries').innerHTML = countryNames.map((c,i) => {
-      const tours = data.tours.filter(t => t.c === c);
-      const min = Math.min(...tours.map(t => Number(t.usd)));
-      const photo = safeMedia(data.destinations[tours[0].p]);
-      return '<button class="country-tile" type="button" data-country="' + i + '"' +
-        (photo ? ' style="background-image:linear-gradient(0deg,#071629d9,#07162920),url(&quot;' + esc(photo) + '&quot;)"' : '') +
-        '>' + esc(c) + '<small>от ' + money(min) + '</small></button>';
-    }).join('');
+  function cruiseCards() {
+    $('cruise-list').innerHTML=d.cruises.map(c=>
+      '<article class="card"><div class="card-top">'+routeHead('Порт отправления',c.start,true)+'</div><div class="card-body"><h3>'+esc(c.t)+'</h3>'+
+      '<div class="card-meta">'+meta('calendar',c.date)+'</div><p class="price-note">Тарифы за двоих</p>'+
+      (c.prices||[]).map(p=>'<div class="tariff"><span>'+esc(p[0])+'<br><b>'+money(p[1])+'</b></span>'+
+        order('Здравствуйте! Интересует круиз «'+c.t+'», '+c.date+'. Тариф: '+p[0]+', '+p[1]+' $ за двоих.')+'</div>').join('')+
+      (c.fee?'<p class="price-note">Дополнительный сбор — '+money(c.fee)+' за двоих</p>':'')+
+      '<details><summary>Маршрут и что входит</summary><p>'+esc(c.route)+'</p><p>'+esc(c.inc||'Уточните у менеджера.')+'</p></details></div></article>'
+    ).join('')||'<p class="empty">Круизов пока нет.</p>';
   }
-  function renderCruises() {
-    $('cruise-list').innerHTML = data.cruises.map((c,i) =>
-      '<article class="card">' + cover(cruiseMedia(c),c.start,'cruise',i) +
-      '<div class="card-body"><h3>' + esc(c.t) + '</h3><p class="meta">' + esc(c.date) + '</p>' +
-      '<p class="price-note">Цены за двоих. Перелёт уточняйте при заказе.</p>' +
-      (c.prices || []).map(p => '<div class="tariff"><span>' + esc(p[0]) + '<br><b>' + money(p[1]) + '</b></span>' +
-        order('Здравствуйте! Интересует круиз «' + c.t + '», ' + c.date + '. Тариф: ' + p[0] + ', ' + p[1] + ' $ за двоих.','Заказать') + '</div>').join('') +
-      (c.fee ? '<p class="price-note">Дополнительный обязательный сбор — ' + money(c.fee) + ' за двоих.</p>' : '') +
-      '<details><summary>Маршрут и включённые услуги</summary><p>' + esc(c.route) + '</p><p>' + esc(c.inc || 'Уточните у менеджера.') + '</p></details></div></article>'
-    ).join('') || '<p class="empty">Круизов пока нет.</p>';
+  function details(i) {
+    const t=d.tours[i];if(!t)return;
+    const rows=[['Направление',t.c+' · '+t.p],['Вылет',t.from],['Дата',t.date],['Ночей',t.n],['Номер',t.room],['Питание',t.meal],['Для кого',t.who||'2 взрослых']];
+    $('detail-content').innerHTML='<h2 id="detail-title">'+esc(t.h)+'</h2>'+routeHead(t.c,t.p)+
+      '<div class="detail-grid">'+rows.map(([k,v])=>'<div class="detail-row"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>').join('')+'</div>'+
+      '<div class="price">'+money(t.usd)+'</div>'+order(message(t),'Написать в WhatsApp');
+    $('details').showModal();
   }
-  let gallery = [], mediaIndex = 0;
-  function showGallery() {
-    const item = gallery[mediaIndex];
-    if (!item) return;
-    const video = item.kind === 'video';
-    $('media-content').innerHTML = (video ? '<video controls playsinline preload="none" src="' + esc(item.src) + '"></video>' :
-      '<img src="' + esc(item.src) + '" alt="Фото направления или отеля">') +
-      (gallery.length > 1 ? '<div class="gallery-controls"><button class="button" id="prev-media">Назад</button><span>' +
-        (mediaIndex+1) + ' / ' + gallery.length + '</span><button class="button" id="next-media">Далее</button></div>' : '') +
-      '<p class="muted">' + esc(item.caption) + ' · <a href="credits.html">Источники фото</a></p>';
-    if (gallery.length > 1) {
-      $('prev-media').onclick = () => { mediaIndex = (mediaIndex+gallery.length-1)%gallery.length; showGallery(); };
-      $('next-media').onclick = () => { mediaIndex = (mediaIndex+1)%gallery.length; showGallery(); };
-    }
+  function toggleSaved(i) {
+    const k=key(d.tours[i]);saved.has(k)?saved.delete(k):saved.add(k);
+    try { localStorage.setItem('sultan-saved',JSON.stringify([...saved])); } catch(_) {}
+    render();
   }
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-media]');
-    if (!b) return;
-    const [kind,raw] = b.dataset.media.split(':');
-    const obj = kind === 'tour' ? data.tours[Number(raw)] : data.cruises[Number(raw)];
-    if (!obj) return;
-    const m = kind === 'tour' ? tourMedia(obj) : cruiseMedia(obj);
-    gallery = m.photos.map(src => ({src,kind:'photo',caption:m.caption}));
-    m.videos.forEach(src => gallery.push({src,kind:'video',caption:'Видео'}));
-    if (!gallery.length) return;
-    mediaIndex = 0;
-    $('media-title').textContent = kind === 'tour' ? obj.h : obj.t;
-    showGallery();
-    $('media-dialog').showModal();
-  });
-  $('close-media').onclick = () => $('media-dialog').close();
-  $('media-dialog').addEventListener('close', () => { $('media-content').replaceChildren(); });
-  options($('country'),countryNames,'Все страны');
-  options($('city'),distinct(data.tours.map(t => t.from)),'Все города');
-  updatePlaces(); renderCountries(); renderCruises(); render();
-  $('filters').onsubmit = e => e.preventDefault();
-  $('country').onchange = () => { updatePlaces(); limit=12; render(); };
-  ['place','city','sort'].forEach(id => $(id).onchange = () => { limit=12; render(); });
-  $('search').oninput = () => { limit=12; render(); };
-  $('filters').onreset = () => setTimeout(() => { updatePlaces(); limit=12; render(); },0);
-  $('countries').onclick = e => {
-    const b = e.target.closest('[data-country]');
-    if (!b) return;
-    $('filters').reset();
-    $('country').value = countryNames[Number(b.dataset.country)];
-    updatePlaces(); limit=12; render();
-    $('catalog').scrollIntoView({behavior:'smooth'});
-  };
-  $('more').onclick = () => { limit+=12; render(); };
-  $('phone').textContent = 'WhatsApp: +' + String(data.whatsapp).replace(/\D/g,'');
-  $('contact-link').href = wa('Здравствуйте! Хочу подобрать тур.');
-  const mq = matchMedia('(prefers-color-scheme: dark)');
-  let theme = 'auto';
-  try { theme = localStorage.getItem('sultan-theme') || 'auto'; } catch (_) {}
+  function showFavorites() {onlySaved=!onlySaved;limit=12;render();$('catalog').scrollIntoView({behavior:'smooth'});}
+  options($('country'),countries,'Все страны');
+  options($('city'),distinct(d.tours.map(t=>t.from)),'Все города');places();
+  $('hero-stats').innerHTML=[[countries.length,'стран'],[d.tours.length,'предложений'],[d.cruises.length,'круиза']].map(([n,s])=>'<div class="stat"><b>'+n+'</b><span>'+s+'</span></div>').join('');
+  $('heart-icon').innerHTML=art.icon('heart');
+  $('filters').onsubmit=e=>e.preventDefault();
+  $('country').onchange=()=>{places();limit=12;render();};
+  ['place','city','sort'].forEach(id=>$(id).onchange=()=>{limit=12;render();});
+  $('search').oninput=()=>{limit=12;render();};
+  $('filters').onreset=()=>setTimeout(()=>{onlySaved=false;limit=12;places();render();},0);
+  $('countries').onclick=e=>{const b=e.target.closest('[data-country]');if(!b)return;$('country').value=b.dataset.country;places();limit=12;render();$('catalog').scrollIntoView({behavior:'smooth'});};
+  $('tours').onclick=e=>{const s=e.target.closest('[data-save]'),b=e.target.closest('[data-detail]');if(s)toggleSaved(Number(s.dataset.save));else if(b)details(Number(b.dataset.detail));};
+  $('close-detail').onclick=()=>$('details').close();
+  $('more').onclick=()=>{limit+=12;render();};
+  $('favorites').onclick=$('fav-filter').onclick=showFavorites;
+  $('phone').textContent='WhatsApp: +'+String(d.whatsapp).replace(/\D/g,'');
+  $('contact-link').href=wa('Здравствуйте! Хочу подобрать тур.');
   function applyTheme() {
-    document.documentElement.dataset.theme = theme === 'auto' ? (mq.matches ? 'dark' : 'light') : theme;
-    $('theme').textContent = {auto:'Авто',light:'Светлая',dark:'Тёмная'}[theme] || 'Авто';
+    document.documentElement.dataset.theme=theme;
+    $('theme').innerHTML=art.icon(theme==='dark'?'sun':'moon');
+    $('theme').setAttribute('aria-label',theme==='dark'?'Светлая тема':'Тёмная тема');
   }
-  $('theme').onclick = () => {
-    theme = {auto:'light',light:'dark',dark:'auto'}[theme] || 'auto';
-    try { localStorage.setItem('sultan-theme',theme); } catch (_) {}
-    applyTheme();
-  };
-  mq.addEventListener('change',applyTheme);
-  applyTheme();
+  $('theme').onclick=()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('sultan-design-theme',theme);}catch(_){}applyTheme();};
+  applyTheme();render();cruiseCards();
 })();

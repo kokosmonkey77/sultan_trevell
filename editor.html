@@ -3,33 +3,23 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Редактор каталога — Sultan Travel</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="editor.css">
   <script defer src="catalog.js"></script><script defer src="editor.js"></script>
 </head>
 <body>
-  <header class="header"><div class="wrap header-inner"><a class="brand" href="index.html">SULTAN TRAVEL</a><a href="index.html">На сайт</a></div></header>
+  <header class="site-header"><div class="wrap header-inner"><a class="brand" href="index.html"><span class="brand-icon">S</span> Sultan Travel</a><a class="btn btn-outline" href="index.html">На сайт</a></div></header>
   <main class="wrap section editor">
     <p class="eyebrow">Управление</p><h1>Редактор каталога</h1>
-    <p class="muted">Изменения остаются в этой вкладке. Скачайте пакет и загрузите его содержимое на хостинг через файловый менеджер. После закрытия вкладки несохранённые изменения исчезнут.</p>
-    <div class="editor-actions">
-      <button id="export" class="button primary">Скачать пакет ZIP</button>
-      <label class="button">Импорт каталога<input id="import" type="file" accept=".js,.json" hidden></label>
-    </div>
-    <p id="status" role="status" class="muted"></p>
-    <div class="editor-tabs" id="tabs" aria-label="Разделы редактора">
-      <button class="button" data-tab="tours">Туры</button><button class="button" data-tab="cruises">Круизы</button>
-      <button class="button" data-tab="destinations">Курорты</button><button class="button" data-tab="settings">Настройки</button>
-    </div>
-    <div class="editor-actions"><input id="editor-search" type="search" placeholder="Поиск в разделе" aria-label="Поиск в разделе"><button id="add" class="button primary">Добавить</button></div>
+    <p class="muted">Изменения остаются в открытой вкладке. Скачайте пакет и загрузите catalog.js в корень репозитория.</p>
+    <div class="editor-actions"><button id="export" class="btn btn-primary">Скачать ZIP</button><label class="btn btn-outline">Импорт каталога<input id="import" type="file" accept=".js,.json" hidden></label></div>
+    <p id="status" class="muted" role="status"></p>
+    <div class="editor-actions" id="tabs"><button class="btn" data-tab="tours">Туры</button><button class="btn" data-tab="cruises">Круизы</button><button class="btn" data-tab="destinations">Курорты</button><button class="btn" data-tab="settings">Настройки</button></div>
+    <div class="editor-actions"><input id="editor-search" type="search" placeholder="Поиск в разделе" aria-label="Поиск в разделе"><button id="add" class="btn btn-primary">Добавить</button></div>
     <div id="editor-list"></div>
   </main>
-  <dialog id="edit-dialog" aria-labelledby="edit-title">
-    <form id="edit-form">
-      <div class="dialog-head"><h2 id="edit-title">Редактирование</h2><button id="cancel" class="button" type="button">Закрыть</button></div>
-      <div id="fields" class="edit-fields"></div>
-      <div class="editor-actions"><button class="button primary" type="submit">Применить</button></div>
-    </form>
-  </dialog>
+  <dialog id="edit-dialog" aria-labelledby="edit-title"><form id="edit-form" class="dialog-inner">
+    <h2 id="edit-title">Редактирование</h2><div id="fields" class="edit-fields"></div>
+    <div class="editor-actions"><button type="submit" class="btn btn-primary">Применить</button><button id="cancel" type="button" class="btn btn-outline">Закрыть</button></div>
+  </form></dialog>
 </body>
 </html>
