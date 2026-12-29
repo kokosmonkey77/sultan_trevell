@@ -51,11 +51,9 @@
     $('fav-filter').textContent=onlySaved?'Показать все туры':'Только избранное';
   }
   function render() {
-    const q=$('search').value.trim().toLocaleLowerCase('ru');
     const items=d.tours.map((t,i)=>({t,i})).filter(({t})=>
       (!$('country').value||t.c===$('country').value)&&(!$('place').value||t.p===$('place').value)&&
-      (!$('city').value||t.from===$('city').value)&&(!onlySaved||saved.has(key(t)))&&
-      (!q||[t.c,t.p,t.h,t.from].join(' ').toLocaleLowerCase('ru').includes(q)));
+      (!$('city').value||t.from===$('city').value)&&(!onlySaved||saved.has(key(t))));
     const sort=$('sort').value;
     items.sort((a,b)=>sort==='date'?dateValue(a.t.date)-dateValue(b.t.date):(Number(a.t.usd)-Number(b.t.usd))*(sort==='desc'?-1:1));
     $('count').textContent='Найдено туров — '+items.length+' · Показано — '+Math.min(limit,items.length);
@@ -95,7 +93,6 @@
   $('filters').onsubmit=e=>e.preventDefault();
   $('country').onchange=()=>{places();limit=12;render();};
   ['place','city','sort'].forEach(id=>$(id).onchange=()=>{limit=12;render();});
-  $('search').oninput=()=>{limit=12;render();};
   $('filters').onreset=()=>setTimeout(()=>{onlySaved=false;limit=12;places();render();},0);
   $('countries').onclick=e=>{const b=e.target.closest('[data-country]');if(!b)return;$('country').value=b.dataset.country;places();limit=12;render();$('catalog').scrollIntoView({behavior:'smooth'});};
   $('tours').onclick=e=>{const s=e.target.closest('[data-save]'),b=e.target.closest('[data-detail]');if(s)toggleSaved(Number(s.dataset.save));else if(b)details(Number(b.dataset.detail));};
