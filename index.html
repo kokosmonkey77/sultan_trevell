@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Sultan Travel — каталог туров и морских круизов с заказом через WhatsApp.">
+  <title>Sultan Travel — туры и круизы</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Sultan Travel, главная"><span class="brand-mark" aria-hidden="true">S</span> SULTAN TRAVEL</a>
+      <nav aria-label="Основная навигация">
+        <a href="#catalog">Туры</a><a href="#cruises">Круизы</a><a href="#order">Как заказать</a><a href="#contacts">Контакты</a>
+      </nav>
+      <button id="theme" class="theme" type="button" aria-label="Изменить цветовую тему">Тема</button>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <p class="eyebrow">Путешествия с Sultan Travel</p>
+        <h1 id="hero-title">Море, острова<br>и новые маршруты</h1>
+        <p>Выберите тур или круиз. Наличие мест и окончательную стоимость уточним в WhatsApp.</p>
+        <a class="button primary" href="#catalog">Смотреть туры <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <section class="wrap section" aria-labelledby="dest-title">
+      <div class="section-head"><div><p class="eyebrow">Выбор страны</p><h2 id="dest-title">Направления</h2></div></div>
+      <div id="countries" class="country-strip"></div>
+    </section>
+    <section id="catalog" class="wrap section" aria-labelledby="catalog-title">
+      <div class="section-head"><div><p class="eyebrow">Предложения</p><h2 id="catalog-title">Каталог туров</h2></div></div>
+      <form id="filters" class="filters" role="search">
+        <label class="search">Поиск<input id="search" type="search" placeholder="Отель, курорт или страна"></label>
+        <label>Страна<select id="country"><option value="">Все страны</option></select></label>
+        <label>Курорт<select id="place"><option value="">Все курорты</option></select></label>
+        <label>Вылет из<select id="city"><option value="">Все города</option></select></label>
+        <label>Сортировка<select id="sort"><option value="asc">Дешевле сначала</option><option value="desc">Дороже сначала</option><option value="date">По дате вылета</option></select></label>
+        <button id="reset-filters" class="button secondary" type="reset">Сбросить</button>
+      </form>
+      <p id="count" class="muted" aria-live="polite"></p>
+      <div id="tours" class="cards"></div>
+      <div class="more-wrap"><button id="more" class="button secondary" type="button">Показать ещё</button></div>
+    </section>
+    <section id="cruises" class="wrap section" aria-labelledby="cruise-title">
+      <div class="section-head"><div><p class="eyebrow">Морские маршруты</p><h2 id="cruise-title">Круизы</h2></div></div>
+      <div id="cruise-list" class="cards"></div>
+    </section>
+    <section id="order" class="wrap section">
+      <p class="eyebrow">Заказ</p><h2>Как заказать</h2>
+      <ol class="steps"><li>Выберите тур или тариф круиза.</li><li>Нажмите «Заказать» и отправьте готовое сообщение в WhatsApp.</li><li>Уточните наличие, состав пакета и итоговую цену.</li></ol>
+      <p class="muted">Цены указаны в долларах США и могут меняться. Информация не является публичной офертой. Фото местности служат иллюстрациями, если фото отеля не добавлены.</p>
+    </section>
+  </main>
+  <footer id="contacts"><div class="wrap footer-inner">
+    <div><strong>SULTAN TRAVEL</strong><p id="phone"></p></div>
+    <a id="contact-link" class="button whatsapp" target="_blank" rel="noopener noreferrer">Написать в WhatsApp</a>
+    <div class="footer-links"><a href="credits.html">Источники фотографий</a><a href="editor.html">Редактор каталога</a></div>
+  </div></footer>
+  <dialog id="media-dialog" aria-labelledby="media-title">
+    <div class="dialog-head"><h2 id="media-title">Медиа</h2><button id="close-media" type="button" aria-label="Закрыть">✕</button></div>
+    <div id="media-content"></div>
+  </dialog>
+</body>
+</html>

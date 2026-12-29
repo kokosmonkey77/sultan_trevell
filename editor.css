@@ -1,0 +1,13 @@
+.editor{padding-bottom:40px}
+.editor h1{font:700 clamp(30px,5vw,46px) Georgia,serif;margin:0}
+.editor-actions,.editor-tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.editor-tabs .selected{background:var(--blue);color:white}
+.editor-actions input[type=search]{flex:1 1 200px;width:auto}
+.editor-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 15px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.editor-row .row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.editor-row .button{padding:6px 11px}
+.edit-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.edit-fields .wide{grid-column:1/-1}
+.field textarea{min-height:85px;resize:vertical}
+.field input[type=file]{font-size:13px}
+.danger{color:#bd3131}
