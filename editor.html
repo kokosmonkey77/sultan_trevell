@@ -4,11 +4,21 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Редактор каталога — Sultan Travel</title>
   <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="editor.css">
-  <script defer src="catalog.js"></script><script defer src="editor.js"></script>
+  <script defer src="catalog.js"></script><script defer src="editor.js"></script><script defer src="editor-lock.js"></script>
 </head>
 <body>
   <header class="site-header"><div class="wrap header-inner"><a class="brand" href="index.html"><span class="brand-icon">S</span> Sultan Travel</a><a class="btn btn-outline" href="index.html">На сайт</a></div></header>
-  <main class="wrap section editor">
+  <section class="wrap section" id="editor-lock" aria-labelledby="lock-title">
+    <form id="lock-form" class="lock-card">
+      <p class="eyebrow">Управление</p><h1 id="lock-title">Вход в редактор</h1>
+      <p class="muted">Введите четырёхзначный код, чтобы открыть редактор каталога.</p>
+      <label class="field" for="lock-code">Код доступа</label>
+      <input id="lock-code" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" required aria-describedby="lock-error">
+      <p id="lock-error" class="lock-error" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Открыть редактор</button>
+    </form>
+  </section>
+  <main class="wrap section editor" id="editor-main" hidden>
     <p class="eyebrow">Управление</p><h1>Редактор каталога</h1>
     <p class="muted">Изменения остаются в открытой вкладке. Скачайте пакет и загрузите catalog.js в корень репозитория.</p>
     <div class="editor-actions"><button id="export" class="btn btn-primary">Скачать ZIP</button><label class="btn btn-outline">Импорт каталога<input id="import" type="file" accept=".js,.json" hidden></label></div>
